@@ -1,192 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    <title>Wiktoria Kras</title>
+    <meta name="description" content="Portfolio of artist Wiktoria Kras. Paintings and graphics.">
+    <!-- Google Fonts for Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+        rel="stylesheet">
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            overflow-x: hidden;
-            background: #000;
-        }
-
-        .image-container {
-            width: 100vw;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .image-container img {
-            display: block;
-            max-width: 100%;
-            height: auto;
-            object-fit: contain;
-        }
-
-        /* First image - starts zoomed in, zooms out on scroll */
-        .image-container:first-child {
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .image-container:first-child img {
-            width: 100vw;
-            height: 100vh;
-            object-fit: cover;
-            will-change: width, height;
-        }
-
-        /* Subsequent images - centered and zoomed out */
-        .image-container:not(:first-child) {
-            padding: 5vh 5vw;
-        }
-
-        .image-container:not(:first-child) img {
-            max-width: 90vw;
-            max-height: 90vh;
-            width: auto;
-            height: auto;
-            object-fit: contain;
-            display: block;
-        }
-
-        /* Spacer to enable scrolling for first image */
-        .spacer {
-            height: 200vh;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-    <div class="image-container">
-        <img src="image1.jpg" alt="Portfolio Image 1" id="firstImage">
-        <div class="spacer"></div>
-    </div>
-    
-    <div class="image-container">
-        <img src="image2.jpg" alt="Portfolio Image 2">
-    </div>
-    
-    <div class="image-container">
-        <img src="image3.jpg" alt="Portfolio Image 3">
-    </div>
-    
-    <div class="image-container">
-        <img src="image4.jpg" alt="Portfolio Image 4">
-    </div>
-    
-    <div class="image-container">
-        <img src="image5.jpg" alt="Portfolio Image 5">
-    </div>
 
-    <script>
-        const firstImage = document.getElementById('firstImage');
-        const spacer = document.querySelector('.spacer');
-        
-        let naturalWidth, naturalHeight, aspectRatio;
-        let viewportWidth, viewportHeight;
-        let scrollRange;
-        
-        function init() {
-            viewportWidth = window.innerWidth;
-            viewportHeight = window.innerHeight;
-            
-            // Get natural dimensions of first image
-            const img = new Image();
-            img.src = firstImage.src;
-            
-            img.onload = function() {
-                naturalWidth = img.width;
-                naturalHeight = img.height;
-                aspectRatio = naturalWidth / naturalHeight;
-                
-                // Calculate target dimensions (centered, less than viewport height)
-                // Target: image should be 80% of viewport height max, maintaining aspect ratio
-                const targetHeight = viewportHeight * 0.8;
-                const targetWidth = targetHeight * aspectRatio;
-                
-                // Ensure target width doesn't exceed viewport
-                const finalTargetWidth = Math.min(targetWidth, viewportWidth * 0.9);
-                const finalTargetHeight = finalTargetWidth / aspectRatio;
-                
-                // Calculate scale factors
-                const initialScale = viewportWidth / naturalWidth; // Start: full width
-                const finalScale = finalTargetWidth / naturalWidth; // End: centered
-                
-                // Calculate how much scroll is needed
-                scrollRange = viewportHeight * 2; // Scroll through 2 viewport heights
-                spacer.style.height = scrollRange + 'px';
-                
-                // Set initial state
-                firstImage.style.width = viewportWidth + 'px';
-                firstImage.style.height = (viewportWidth / aspectRatio) + 'px';
-                firstImage.style.objectFit = 'cover';
-                
-                updateImageScale();
-            };
-        }
-        
-        function updateImageScale() {
-            if (!naturalWidth || !naturalHeight) return;
-            
-            const scrollProgress = window.scrollY;
-            const progress = Math.min(scrollProgress / scrollRange, 1);
-            
-            // Calculate target dimensions
-            const targetHeight = viewportHeight * 0.8;
-            const targetWidth = targetHeight * aspectRatio;
-            const finalTargetWidth = Math.min(targetWidth, viewportWidth * 0.9);
-            const finalTargetHeight = finalTargetWidth / aspectRatio;
-            
-            // Interpolate dimensions
-            const initialWidth = viewportWidth;
-            const initialHeight = viewportWidth / aspectRatio;
-            
-            const currentWidth = initialWidth + (finalTargetWidth - initialWidth) * progress;
-            const currentHeight = initialHeight + (finalTargetHeight - initialHeight) * progress;
-            
-            // Update image
-            firstImage.style.width = currentWidth + 'px';
-            firstImage.style.height = currentHeight + 'px';
-            
-            // Switch from cover to contain when zoomed out enough
-            if (progress > 0.2) {
-                firstImage.style.objectFit = 'contain';
-            } else {
-                firstImage.style.objectFit = 'cover';
-            }
-        }
-        
-        // Initialize
-        init();
-        
-        // Update on scroll (throttled for performance)
-        let ticking = false;
-        window.addEventListener('scroll', () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    updateImageScale();
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        });
-        
-        // Recalculate on resize
-        window.addEventListener('resize', () => {
-            init();
-        });
-    </script>
+<body>
+    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <header class="intro">
+        <div class="intro-content">
+            <div class="intro__label intro__label--author">Est. 2026</div>
+            <h1 class="intro__title">
+                Wiktoria <span>Kras</span>
+            </h1>
+            <div class="intro__subtitle">
+                <span>
+                    <span>wiktoria.kras@proton.me</span>
+                    <!-- <button class="copy-btn" id="copy-btn" aria-label="Copy to clipboard" title="Copy email">
+                        [copy]
+                    </button> -->
+                </span>
+                <span>
+                    <a href="https://www.instagram.com/wiktoria_rysa/" target="_blank" rel="noopener noreferrer"
+                        class="social-link">
+                        ig: wiktoria_rysa
+                    </a>
+                </span>
+            </div>
+            <div class="intro__label intro__label--word-count">Scroll <span>&darr;</span> down</div>
+        </div>
+    </header>
+
+    <main class="gallery-wrapper">
+        <section class="gallery-section">
+            <header class="section-header">
+                <hr class="divider">
+                <h2>Paintings</h2>
+            </header>
+            <div class="grid cols">
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="signal-1.jpg" alt="Painting Signal 1" loading="lazy">
+                        </picture>
+                        <figcaption>Signal 1</figcaption>
+                    </figure>
+                </article>
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="signal-2026-02-28-163548.jpeg" alt="Painting Signal 2" loading="lazy">
+                        </picture>
+                        <figcaption>Signal 2</figcaption>
+                    </figure>
+                </article>
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="signal-2026-02-28-163605.jpeg" alt="Painting Signal 3" loading="lazy">
+                        </picture>
+                        <figcaption>Signal 3</figcaption>
+                    </figure>
+                </article>
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="signal-2026-02-28-163648.jpeg" alt="Painting Signal 4" loading="lazy">
+                        </picture>
+                        <figcaption>Signal 4</figcaption>
+                    </figure>
+                </article>
+            </div>
+        </section>
+
+        <section class="gallery-section">
+            <header class="section-header">
+                <hr class="divider">
+                <h2>Graphics</h2>
+            </header>
+            <div class="grid cols">
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="image1.jpg" alt="Graphic 1" loading="lazy">
+                        </picture>
+                        <figcaption>Graphic 1</figcaption>
+                    </figure>
+                </article>
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="image2.jpg" alt="Graphic 2" loading="lazy">
+                        </picture>
+                        <figcaption>Graphic 2</figcaption>
+                    </figure>
+                </article>
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="image3.jpg" alt="Graphic 3" loading="lazy">
+                        </picture>
+                        <figcaption>Graphic 3</figcaption>
+                    </figure>
+                </article>
+                <article class="grid-item">
+                    <figure>
+                        <picture>
+                            <img src="image4.jpg" alt="Graphic 4" loading="lazy">
+                        </picture>
+                        <figcaption>Graphic 4</figcaption>
+                    </figure>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer rendered">
+        <p class="fin">fin.</p>
+        <p class="go-home">&copy; 2026 Wiktoria Kras</p>
+    </footer>
+
+    <script src="script.js"></script>
 </body>
+
 </html>
