@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow-x: hidden;
+            background: #000;
+        }
+
+        .image-container {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .image-container img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* First image - starts zoomed in, zooms out on scroll */
+        .image-container:first-child {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .image-container:first-child img {
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            will-change: width, height;
+        }
+
+        /* Subsequent images - centered and zoomed out */
+        .image-container:not(:first-child) {
+            padding: 5vh 5vw;
+        }
+
+        .image-container:not(:first-child) img {
+            max-width: 90vw;
+            max-height: 90vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Spacer to enable scrolling for first image */
+        .spacer {
+            height: 200vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="image-container">
+        <img src="image1.jpg" alt="Portfolio Image 1" id="firstImage">
+        <div class="spacer"></div>
+    </div>
+    
+    <div class="image-container">
+        <img src="image2.jpg" alt="Portfolio Image 2">
+    </div>
+    
+    <div class="image-container">
+        <img src="image3.jpg" alt="Portfolio Image 3">
+    </div>
+    
+    <div class="image-container">
+        <img src="image4.jpg" alt="Portfolio Image 4">
+    </div>
+    
+    <div class="image-container">
+        <img src="image5.jpg" alt="Portfolio Image 5">
+    </div>
+
+    <script>
+        const firstImage = document.getElementById('firstImage');
+        const spacer = document.querySelector('.spacer');
+        
+        let naturalWidth, naturalHeight, aspectRatio;
+        let viewportWidth, viewportHeight;
+        let scrollRange;
+        
+        function init() {
+            viewportWidth = window.innerWidth;
+            viewportHeight = window.innerHeight;
+            
+            // Get natural dimensions of first image
+            const img = new Image();
+            img.src = firstImage.src;
+            
+            img.onload = function() {
+                naturalWidth = img.width;
+                naturalHeight = img.height;
+                aspectRatio = naturalWidth / naturalHeight;
+                
+                // Calculate target dimensions (centered, less than viewport height)
+                // Target: image should be 80% of viewport height max, maintaining aspect ratio
+                const targetHeight = viewportHeight * 0.8;
+                const targetWidth = targetHeight * aspectRatio;
+                
+                // Ensure target width doesn't exceed viewport
+                const finalTargetWidth = Math.min(targetWidth, viewportWidth * 0.9);
+                const finalTargetHeight = finalTargetWidth / aspectRatio;
+                
+                // Calculate scale factors
+                const initialScale = viewportWidth / naturalWidth; // Start: full width
+                const finalScale = finalTargetWidth / naturalWidth; // End: centered
+                
+                // Calculate how much scroll is needed
+                scrollRange = viewportHeight * 2; // Scroll through 2 viewport heights
+                spacer.style.height = scrollRange + 'px';
+                
+                // Set initial state
+                firstImage.style.width = viewportWidth + 'px';
+                firstImage.style.height = (viewportWidth / aspectRatio) + 'px';
+                firstImage.style.objectFit = 'cover';
+                
+                updateImageScale();
+            };
+        }
+        
+        function updateImageScale() {
+            if (!naturalWidth || !naturalHeight) return;
+            
+            const scrollProgress = window.scrollY;
+            const progress = Math.min(scrollProgress / scrollRange, 1);
+            
+            // Calculate target dimensions
+            const targetHeight = viewportHeight * 0.8;
+            const targetWidth = targetHeight * aspectRatio;
+            const finalTargetWidth = Math.min(targetWidth, viewportWidth * 0.9);
+            const finalTargetHeight = finalTargetWidth / aspectRatio;
+            
+            // Interpolate dimensions
+            const initialWidth = viewportWidth;
+            const initialHeight = viewportWidth / aspectRatio;
+            
+            const currentWidth = initialWidth + (finalTargetWidth - initialWidth) * progress;
+            const currentHeight = initialHeight + (finalTargetHeight - initialHeight) * progress;
+            
+            // Update image
+            firstImage.style.width = currentWidth + 'px';
+            firstImage.style.height = currentHeight + 'px';
+            
+            // Switch from cover to contain when zoomed out enough
+            if (progress > 0.2) {
+                firstImage.style.objectFit = 'contain';
+            } else {
+                firstImage.style.objectFit = 'cover';
+            }
+        }
+        
+        // Initialize
+        init();
+        
+        // Update on scroll (throttled for performance)
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    updateImageScale();
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+        
+        // Recalculate on resize
+        window.addEventListener('resize', () => {
+            init();
+        });
+    </script>
+</body>
+</html>
